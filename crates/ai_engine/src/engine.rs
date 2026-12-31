@@ -475,6 +475,9 @@ impl AiEngine {
             .as_ref()
             .unwrap_or(&NormalizationMode::Centered);
         let input_size = config.input_size.unwrap_or(1024);
+        if let Some(classes) = config.parsing_classes.as_deref() {
+            return self.run_parsing_inference(model_path, img, norm_mode, input_size, classes);
+        }
         let is_grayscale_layer = config
             .output_type
             .as_ref()

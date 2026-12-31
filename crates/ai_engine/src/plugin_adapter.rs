@@ -46,6 +46,7 @@ impl Plugin for GenericAiPlugin {
             execution_provider: None,
             pad_multiple: None,
             blend_strength: None,
+            parsing_classes: None,
         });
 
         // 1. Locate model

@@ -63,4 +63,8 @@ pub struct AiPipelineConfig {
     pub pad_multiple: Option<u32>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub blend_strength: Option<f32>,
+    /// Class ids to keep from a per-pixel parsing model (e.g. eyes, face).
+    /// When set, a segmentation task builds its mask from the selected classes.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub parsing_classes: Option<Vec<usize>>,
 }

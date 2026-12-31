@@ -1,0 +1,101 @@
+{
+  "id": "ai.photocraft.plugins.face_parts",
+  "name": "AI Face Parts Mask (BiSeNet)",
+  "version": "0.1.0",
+  "description": "Creates a layer mask for eyes and eyebrows using a local BiSeNet face-parsing model via ONNX Runtime (CPU).",
+  "author": "Claude & contributors",
+  "plugin_type": "native_ai",
+  "action_id": "plugin:face_parts",
+  "icon": "icon.svg",
+  "input": "active_layer",
+  "output_mode": "new_layer",
+  "post_commands": [],
+  "ai": {
+    "task": "segmentation_mask",
+    "normalize": "image_net",
+    "input_size": 512,
+    "parsing_classes": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "execution_provider": "cpu"
+  },
+  "models": [
+    {
+      "role": "face_parsing",
+      "name": "face_parsing_bisenet_resnet18.onnx",
+      "required": true,
+      "size_mb": 43
+    }
+  ],
+  "sub_actions": [
+    {
+      "id": "mask",
+      "name": "Create Layer Mask",
+      "name_ru": "Создать маску слоя",
+      "icon": "icon.svg",
+      "post_commands": [
+        {
+          "command": "select.loadSelection",
+          "params": {
+            "channel": "transparency",
+            "layer": "$result_layer"
+          },
+          "description": "Load alpha channel of AI result into active selection"
+        },
+        {
+          "command": "layer.delete",
+          "params": {
+            "layer": "$result_layer"
+          },
+          "description": "Clean up temporary AI result layer"
+        },
+        {
+          "command": "layer.select",
+          "params": {
+            "layer": "$source_layer"
+          },
+          "description": "Guarantee source layer is active before mask generation"
+        },
+        {
+          "command": "layer.layerMask.revealSelection",
+          "params": {
+            "layer": "$source_layer"
+          },
+          "description": "Apply non-destructive layer mask on original source layer"
+        },
+        {
+          "command": "select.deselect",
+          "ignore_errors": true,
+          "params": {},
+          "description": "Clear active selection marching ants"
+        }
+      ],
+      "locales": {
+        "de": {
+          "name": "Ebenenmaske erstellen"
+        },
+        "fr": {
+          "name": "Créer un masque de fusion"
+        },
+        "es": {
+          "name": "Crear máscara de capa"
+        },
+        "ja": {
+          "name": "レイヤーマスクを作成"
+        },
+        "zh-hans": {
+          "name": "创建图层蒙版"
+        }
+      }
+    }
+  ],
+  "locales": {
+    "de": {
+      "name": "KI-Gesichtsteile maskieren (Augen & Brauen)",
+      "description": "Erzeugt eine Ebenenmaske für Augen und Augenbrauen mit einem lokalen BiSeNet-Gesichtsmodell (CPU)."
+    }
+  }
+}
