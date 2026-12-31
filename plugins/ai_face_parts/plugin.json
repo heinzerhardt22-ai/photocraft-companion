@@ -25,9 +25,11 @@
   "models": [
     {
       "role": "face_parsing",
-      "name": "face_parsing_bisenet_resnet18.onnx",
+      "name": "resnet18_v2.onnx",
       "required": true,
-      "size_mb": 43
+      "size_mb": 53,
+      "url": "https://github.com/yakhyo/face-parsing/releases/download/weights/resnet18_v2.onnx",
+      "sha256": "e2be78c67f667d59d2ab4a21071b00954824c4c3b329dd92593afd319dd70a16"
     }
   ],
   "sub_actions": [
