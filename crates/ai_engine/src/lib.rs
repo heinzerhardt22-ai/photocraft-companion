@@ -3,6 +3,7 @@ pub mod engine;
 pub mod inpainting;
 pub mod loader;
 pub mod plugin_adapter;
+pub mod sam;
 pub mod segmentation;
 pub mod tiling;
 
