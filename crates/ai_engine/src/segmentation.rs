@@ -90,6 +90,41 @@ impl AiEngine {
     ///
     /// The model output holds one score per class and pixel. The number of classes is
     /// derived from the output length, because the output is `[1, C, input_size, input_size]`.
+    /// Eye refinement: pupil or eyeball mask, derived from the model's eye classes (4 and 5).
+    pub(crate) fn run_eye_split(
+        &self,
+        model_path: &Path,
+        img: &RgbaImage,
+        norm_mode: &NormalizationMode,
+        input_size: u32,
+        part: &str,
+    ) -> Result<GrayImage> {
+        let (orig_w, orig_h) = (img.width(), img.height());
+        let s = input_size as usize;
+        let input_data = preprocess_nchw(img, norm_mode, input_size);
+        let logits =
+            self.run_single_inference_vector(model_path, input_data, [1usize, 3, s, s])?;
+        let plane = s * s;
+        if plane == 0 || logits.len() % plane != 0 {
+            return Err(CompanionError::AiEngine(format!(
+                "eye split: output of {} values does not match {s}x{s} classes",
+                logits.len()
+            )));
+        }
+        let num_classes = logits.len() / plane;
+        let eye = crate::cv_ops::class_mask_from_logits(&logits, num_classes, s, s, &[4, 5])?;
+        let luma = DynamicImage::ImageRgba8(img.clone())
+            .resize_exact(input_size, input_size, FilterType::Triangle)
+            .to_luma8();
+        let (pupil, eyeball) = crate::cv_ops::split_eye_parts(&eye, luma.as_raw(), s, s);
+        let chosen = if part == "pupil" { pupil } else { eyeball };
+        let mask_sq = GrayImage::from_raw(input_size, input_size, chosen)
+            .ok_or_else(|| CompanionError::AiEngine("Failed to create eye mask".into()))?;
+        Ok(DynamicImage::ImageLuma8(mask_sq)
+            .resize_exact(orig_w, orig_h, FilterType::Nearest)
+            .to_luma8())
+    }
+
     pub(crate) fn run_parsing_inference(
         &self,
         model_path: &Path,

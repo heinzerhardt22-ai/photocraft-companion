@@ -709,6 +709,7 @@ fn test_sub_action_and_action_request() {
         post_commands: vec![PluginCommandStep::new("layer.mask")],
         script: None,
         parsing_classes: None,
+        parsing_refine: None,
     };
 
     assert_eq!(sub.name_for_lang(crate::Language::En), "Layer Mask");

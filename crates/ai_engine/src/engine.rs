@@ -475,6 +475,9 @@ impl AiEngine {
             .as_ref()
             .unwrap_or(&NormalizationMode::Centered);
         let input_size = config.input_size.unwrap_or(1024);
+        if let Some(part) = config.parsing_refine.as_deref() {
+            return self.run_eye_split(model_path, img, norm_mode, input_size, part);
+        }
         if let Some(classes) = config.parsing_classes.as_deref() {
             return self.run_parsing_inference(model_path, img, norm_mode, input_size, classes);
         }

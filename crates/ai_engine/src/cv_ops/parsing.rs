@@ -65,6 +65,87 @@ pub fn class_mask_from_logits(
     Ok(mask)
 }
 
+/// Connected components (4-neighbourhood) of the pixels where `pred` holds.
+fn label_components(w: usize, h: usize, pred: impl Fn(usize) -> bool) -> Vec<Vec<usize>> {
+    let n = w * h;
+    let mut seen = vec![false; n];
+    let mut comps = Vec::new();
+    for start in 0..n {
+        if seen[start] || !pred(start) {
+            continue;
+        }
+        let mut comp = Vec::new();
+        let mut stack = vec![start];
+        seen[start] = true;
+        while let Some(i) = stack.pop() {
+            comp.push(i);
+            let (x, y) = (i % w, i / w);
+            let mut visit = |j: usize| {
+                if !seen[j] && pred(j) {
+                    seen[j] = true;
+                    stack.push(j);
+                }
+            };
+            if x > 0 {
+                visit(i - 1);
+            }
+            if x + 1 < w {
+                visit(i + 1);
+            }
+            if y > 0 {
+                visit(i - w);
+            }
+            if y + 1 < h {
+                visit(i + w);
+            }
+        }
+        comps.push(comp);
+    }
+    comps
+}
+
+/// Splits an eye mask into a pupil mask and an eyeball mask (both 0 or 255).
+///
+/// `eye` is the binary eye-region mask and `luma` the grayscale image, both `w * h`.
+/// Each separate eye region gets one pupil: the largest blob of its darkest pixels.
+/// The eyeball is the rest of the eye region.
+pub fn split_eye_parts(eye: &[u8], luma: &[u8], w: usize, h: usize) -> (Vec<u8>, Vec<u8>) {
+    let n = w * h;
+    let mut pupil = vec![0u8; n];
+    let mut eyeball = vec![0u8; n];
+    if n == 0 || eye.len() != n || luma.len() != n {
+        return (pupil, eyeball);
+    }
+    for region in label_components(w, h, |i| eye[i] == 255) {
+        let mut in_region = vec![false; n];
+        for &i in &region {
+            in_region[i] = true;
+        }
+        // Threshold: a quarter of the way from the region's darkest to its median pixel.
+        let mut vals: Vec<u8> = region.iter().map(|&i| luma[i]).collect();
+        vals.sort_unstable();
+        let lo = vals[0] as u32;
+        let med = vals[vals.len() / 2] as u32;
+        let threshold = (lo + (med - lo) / 4) as u8;
+
+        let pupil_set: std::collections::HashSet<usize> =
+            label_components(w, h, |i| in_region[i] && luma[i] <= threshold)
+                .into_iter()
+                .max_by_key(|c| c.len())
+                .unwrap_or_default()
+                .into_iter()
+                .collect();
+        for &i in &region {
+            if pupil_set.contains(&i) {
+                pupil[i] = 255;
+            } else {
+                eyeball[i] = 255;
+            }
+        }
+    }
+    (pupil, eyeball)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -131,5 +212,28 @@ mod tests {
     #[test]
     fn rejects_zero_dimensions() {
         assert!(class_mask_from_logits(&[], 4, 0, 2, &[0]).is_err());
+    }
+
+    #[test]
+    fn split_eye_parts_finds_dark_pupil() {
+        let (w, h) = (20usize, 10usize);
+        let mut eye = vec![0u8; w * h];
+        let mut luma = vec![200u8; w * h];
+        for y in 2..8 {
+            for x in 4..16 {
+                eye[y * w + x] = 255;
+            }
+        }
+        for y in 4..8 {
+            for x in 8..12 {
+                luma[y * w + x] = 20;
+            }
+        }
+        let (pupil, eyeball) = split_eye_parts(&eye, &luma, w, h);
+        let p = pupil.iter().filter(|&&v| v == 255).count();
+        let e = eyeball.iter().filter(|&&v| v == 255).count();
+        assert_eq!(p, 16);
+        assert_eq!(e, 6 * 12 - 16);
+        assert!((0..w * h).all(|i| !(pupil[i] == 255 && eyeball[i] == 255)));
     }
 }

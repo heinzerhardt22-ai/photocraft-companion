@@ -67,4 +67,7 @@ pub struct AiPipelineConfig {
     /// When set, a segmentation task builds its mask from the selected classes.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub parsing_classes: Option<Vec<usize>>,
+    /// Eye refinement for parsing: "pupil" or "eyeball". Takes priority over parsing_classes.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub parsing_refine: Option<String>,
 }

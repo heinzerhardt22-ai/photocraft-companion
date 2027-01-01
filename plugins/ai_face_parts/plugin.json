@@ -86,9 +86,9 @@
       ]
     },
     {
-      "id": "eyes",
-      "name": "Ebenenmaske: Augen",
-      "name_ru": "Маска слоя: Глаза",
+      "id": "pupil",
+      "name": "Ebenenmaske: Pupillen",
+      "name_ru": "Маска слоя: Зрачки",
       "icon": "icon.svg",
       "post_commands": [
         {
@@ -129,13 +129,67 @@
       ],
       "locales": {
         "de": {
-          "name": "Ebenenmaske: Augen"
+          "name": "Ebenenmaske: Pupillen"
         }
       },
       "parsing_classes": [
         4,
         5
-      ]
+      ],
+      "parsing_refine": "pupil"
+    },
+    {
+      "id": "eyeball",
+      "name": "Ebenenmaske: Augapfel (Weiß)",
+      "name_ru": "Маска слоя: Белок глаза",
+      "icon": "icon.svg",
+      "post_commands": [
+        {
+          "command": "select.loadSelection",
+          "params": {
+            "channel": "transparency",
+            "layer": "$result_layer"
+          },
+          "description": "Load alpha channel of AI result into active selection"
+        },
+        {
+          "command": "layer.delete",
+          "params": {
+            "layer": "$result_layer"
+          },
+          "description": "Clean up temporary AI result layer"
+        },
+        {
+          "command": "layer.select",
+          "params": {
+            "layer": "$source_layer"
+          },
+          "description": "Guarantee source layer is active before mask generation"
+        },
+        {
+          "command": "layer.layerMask.revealSelection",
+          "params": {
+            "layer": "$source_layer"
+          },
+          "description": "Apply non-destructive layer mask on original source layer"
+        },
+        {
+          "command": "select.deselect",
+          "ignore_errors": true,
+          "params": {},
+          "description": "Clear active selection marching ants"
+        }
+      ],
+      "locales": {
+        "de": {
+          "name": "Ebenenmaske: Augapfel (Weiß)"
+        }
+      },
+      "parsing_classes": [
+        4,
+        5
+      ],
+      "parsing_refine": "eyeball"
     },
     {
       "id": "mouth",

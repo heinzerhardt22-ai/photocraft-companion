@@ -236,6 +236,7 @@ fn register_ai_fns(
                 pad_multiple: opts.get("pad_multiple").and_then(dyn_to_u32),
                 blend_strength: opts.get("blend_strength").and_then(dyn_to_f32),
                 parsing_classes: None,
+                parsing_refine: None,
             };
 
             let result_img = match task {

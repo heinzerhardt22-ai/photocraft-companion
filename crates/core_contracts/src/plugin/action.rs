@@ -107,6 +107,9 @@ pub struct SubAction {
     /// AI parsing classes this sub-action selects (e.g. face parts); overrides the manifest default.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub parsing_classes: Option<Vec<usize>>,
+    /// Eye refinement for parsing: "pupil" or "eyeball".
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub parsing_refine: Option<String>,
 }
 
 impl SubAction {

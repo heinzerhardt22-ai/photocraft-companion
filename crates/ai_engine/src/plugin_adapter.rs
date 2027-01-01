@@ -47,6 +47,7 @@ impl Plugin for GenericAiPlugin {
             pad_multiple: None,
             blend_strength: None,
             parsing_classes: None,
+            parsing_refine: None,
         });
 
         // Classes chosen in a panel (e.g. face parts) override the manifest default.
@@ -70,6 +71,9 @@ impl Plugin for GenericAiPlugin {
             if let Some(sub) = self.manifest.sub_actions.iter().find(|s| s.id == sub_id) {
                 if let Some(classes) = &sub.parsing_classes {
                     ai_cfg.parsing_classes = Some(classes.clone());
+                }
+                if let Some(refine) = &sub.parsing_refine {
+                    ai_cfg.parsing_refine = Some(refine.clone());
                 }
             }
         }

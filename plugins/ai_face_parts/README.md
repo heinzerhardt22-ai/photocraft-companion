@@ -6,10 +6,10 @@
 
 **English:**
 Local face-parsing plugin for PhotoCraft powered by a BiSeNet ResNet18 model (19 classes) running via ONNX Runtime on the CPU.
-Each face part has its own entry in the sub-action menu: eyebrows, eyes, mouth, lips, hair, the whole person and background. Choosing an entry creates a layer mask for exactly that part.
+Each face part has its own entry in the sub-action menu: eyebrows, pupils, eyeball (white of the eye), mouth, lips, hair, the whole person and background. Choosing an entry creates a layer mask for exactly that part.
 
 ### Sub-Actions & Operating Modes:
-- **Ebenenmaske: Augenbrauen / Augen / Mund / Lippen / Haare / Ganze Person / Hintergrund:** Loads the neural mask for that part into a selection and applies it as a non-destructive layer mask on the source layer.
+- **Ebenenmaske: Augenbrauen / Pupillen / Augapfel / Mund / Lippen / Haare / Ganze Person / Hintergrund:** Loads the neural mask for that part into a selection and applies it as a non-destructive layer mask on the source layer.
 
 ### Use Cases:
 - **Portrait Retouching:** Mask the eyes and eyebrows to brighten or sharpen only those areas.
@@ -17,6 +17,7 @@ Each face part has its own entry in the sub-action menu: eyebrows, eyes, mouth, 
 - **Non-Destructive Work:** Masks can be refined later with brushes in PhotoCraft.
 
 ### Tips:
+- Pupils are found as the darkest blob inside each eye region, the eyeball is the rest of the eye. On dark or strongly shadowed eyes the pupil can be missed, so check the mask.
 - Run the plugin on a clean copy of the photo. Earlier steps such as Generative Fill or background removal change the image the model sees.
 - The model works at 512 × 512 pixels. Small parts such as eyes can look soft, so refine them with a brush on the layer mask if needed.
 
@@ -31,7 +32,7 @@ Each face part has its own entry in the sub-action menu: eyebrows, eyes, mouth, 
 Для каждой части лица есть отдельный пункт в меню поддействий: брови, глаза, рот, губы, волосы, весь человек и фон. Выбор пункта создаёт маску слоя только для этой части.
 
 ### Поддействия и режимы работы:
-- **Маска слоя: Брови / Глаза / Рот / Губы / Волосы / Весь человек / Фон:** Переносит нейросетевую маску выбранной части в выделение и накладывает её как неразрушающую маску слоя.
+- **Маска слоя: Брови / Зрачки / Белок глаза / Рот / Губы / Волосы / Весь человек / Фон:** Переносит нейросетевую маску выбранной части в выделение и накладывает её как неразрушающую маску слоя.
 
 ### Практическое применение:
 - **Ретушь портретов:** Замаскировать глаза и брови, чтобы осветлить или повысить резкость только этих областей.
@@ -39,6 +40,7 @@ Each face part has its own entry in the sub-action menu: eyebrows, eyes, mouth, 
 - **Неразрушающая работа:** Маски можно позже уточнить мягкой кистью в PhotoCraft.
 
 ### Советы:
+- Зрачок находится как самое тёмное пятно внутри каждого глаза, белок глаза — остальная часть глаза. На тёмных или сильно затенённых глазах зрачок может не найтись, проверяйте маску.
 - Запускайте плагин на чистой копии фото. Предыдущие шаги, такие как генеративное заполнение или удаление фона, меняют изображение, которое видит модель.
 - Модель работает с разрешением 512 × 512 пикселей. Мелкие детали, например глаза, могут выглядеть мягко, их можно доработать кистью на маске слоя.
 
