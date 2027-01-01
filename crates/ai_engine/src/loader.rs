@@ -60,6 +60,12 @@ pub fn onnxruntime_search_candidates() -> Vec<PathBuf> {
         }
     }
 
+    // 1b. The user's data folder: a library copied there once is found at every start.
+    let user_data_lib = core_contracts::user_data_dir().join("PhotoCraftData");
+    for name in lib_names {
+        candidates.push(user_data_lib.join(name));
+    }
+
     // 2. Next to the current executable (and Contents/Frameworks on macOS)
     if let Ok(exe_path) = std::env::current_exe() {
         if let Some(parent) = exe_path.parent() {
@@ -91,6 +97,16 @@ pub fn onnxruntime_search_candidates() -> Vec<PathBuf> {
     let target_deb = PathBuf::from("target").join("debug");
     for name in lib_names {
         candidates.push(target_deb.join(name));
+    }
+
+    // 3b. Homebrew install locations (macOS), checked after the user's copy.
+    #[cfg(target_os = "macos")]
+    {
+        for dir in ["/opt/homebrew/lib", "/usr/local/lib"] {
+            for name in lib_names {
+                candidates.push(PathBuf::from(dir).join(name));
+            }
+        }
     }
 
     // 4. Linux package and system library directories
@@ -189,5 +205,26 @@ pub fn ensure_ort_initialized() -> Result<()> {
         Err(CompanionError::AiEngine(err.clone()))
     } else {
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod search_tests {
+    use super::*;
+
+    #[test]
+    fn user_data_folder_is_searched_before_system_installs() {
+        let candidates = onnxruntime_search_candidates();
+        let user_lib = core_contracts::user_data_dir()
+            .join("PhotoCraftData")
+            .join(platform_ort_lib_names()[0]);
+        let pos = candidates.iter().position(|p| p == &user_lib);
+        assert!(pos.is_some(), "user data copy missing from search list");
+        #[cfg(target_os = "macos")]
+        {
+            let brew = PathBuf::from("/opt/homebrew/lib").join(platform_ort_lib_names()[0]);
+            let brew_pos = candidates.iter().position(|p| p == &brew).expect("brew in list");
+            assert!(pos.unwrap() < brew_pos);
+        }
     }
 }
