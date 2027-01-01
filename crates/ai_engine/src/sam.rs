@@ -251,6 +251,46 @@ impl SamModel {
     }
 }
 
+/// Runs one eye part from user points on an image. `part` is "iris" (positive points on the
+/// iris), "pupil" (points on pupil and iris: the iris comes from SAM, the pupil from the dark
+/// blob inside it) or "sclera" (positive points on the white, negative on the iris).
+pub fn run_eye_part(
+    model: &SamModel,
+    img: &RgbaImage,
+    points: &[core_contracts::point_picker::PickedPoint],
+    part: &str,
+) -> Result<GrayImage> {
+    let prompts: Vec<SamPoint> = points
+        .iter()
+        .map(|p| SamPoint {
+            x: p.x,
+            y: p.y,
+            positive: p.positive,
+        })
+        .collect();
+    let emb = model.encode(img)?;
+    let (w, h) = (img.width() as usize, img.height() as usize);
+    match part {
+        "iris" | "sclera" => model.segment(&emb, &prompts).map(|(m, _)| m),
+        "pupil" => {
+            let (iris, _) = model.segment(&emb, &prompts)?;
+            let iris_bool: Vec<bool> = iris.pixels().map(|p| p[0] > 0).collect();
+            let luma = luma_plane(img);
+            let pupil = pupil_mask(&luma, &iris_bool, w, h).ok_or_else(|| {
+                CompanionError::AiEngine(
+                    "Pupille nicht gefunden. Bitte einen Punkt in die Pupille und einen in die Iris setzen.".into(),
+                )
+            })?;
+            let raw: Vec<u8> = pupil.iter().map(|&v| if v { 255 } else { 0 }).collect();
+            GrayImage::from_raw(w as u32, h as u32, raw)
+                .ok_or_else(|| CompanionError::AiEngine("pupil mask size".into()))
+        }
+        other => Err(CompanionError::AiEngine(format!(
+            "unknown SAM part '{other}'"
+        ))),
+    }
+}
+
 // ---------------------------------------------------------------------------
 // Mask helpers on row-major boolean planes (4-neighbourhood, like scipy's default).
 // ---------------------------------------------------------------------------
@@ -664,5 +704,45 @@ mod tests {
         }
         println!("SAM iris iou={iou:.3} fraction={frac:.4}");
         assert!(frac > 0.01 && frac < 0.5, "fraction {frac}");
+    }
+
+    /// Same as the plugin path: point lists per part through `run_eye_part`.
+    #[test]
+    #[ignore]
+    fn run_eye_part_all_parts_on_real_image() {
+        use core_contracts::point_picker::PickedPoint;
+        let (enc, dec, img) = match (
+            std::env::var("SAM_ENCODER"),
+            std::env::var("SAM_DECODER"),
+            std::env::var("SAM_TEST_IMAGE"),
+        ) {
+            (Ok(e), Ok(d), Ok(i)) => (e, d, i),
+            _ => return,
+        };
+        let model = SamModel::load(Path::new(&enc), Path::new(&dec)).unwrap();
+        let rgba = image::open(img).unwrap().to_rgba8();
+        let pt = |x: f32, y: f32, positive: bool| PickedPoint { x, y, positive };
+        let total = (rgba.width() * rgba.height()) as f64;
+        let cases: [(&str, Vec<PickedPoint>); 3] = [
+            ("iris", vec![pt(400.0, 200.0, true), pt(300.0, 240.0, true)]),
+            (
+                "pupil",
+                vec![pt(400.0, 200.0, true), pt(300.0, 240.0, true)],
+            ),
+            (
+                "sclera",
+                vec![
+                    pt(185.0, 280.0, true),
+                    pt(600.0, 265.0, true),
+                    pt(330.0, 250.0, false),
+                ],
+            ),
+        ];
+        for (part, points) in cases {
+            let mask = run_eye_part(&model, &rgba, &points, part).unwrap();
+            let frac = mask.pixels().filter(|p| p[0] > 0).count() as f64 / total;
+            println!("PART {part}: fraction={frac:.4}");
+            assert!(frac > 0.005, "{part} mask empty");
+        }
     }
 }

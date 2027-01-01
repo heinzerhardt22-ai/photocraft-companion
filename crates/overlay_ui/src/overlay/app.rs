@@ -40,6 +40,7 @@ impl eframe::App for CompanionOverlayApp {
 
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         let ctx = ui.ctx().clone();
+        self.point_picker.show(&ctx);
 
         // Set direct synchronous tray handlers once for instant reaction (0ms, no channel delays)
         if !self.tray_thread_started {

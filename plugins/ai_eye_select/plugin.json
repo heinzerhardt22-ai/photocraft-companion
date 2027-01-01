@@ -1,0 +1,195 @@
+{
+  "id": "ai.photocraft.plugins.eye_select",
+  "name": "AI Eye Select (SAM 2.1, Klick)",
+  "version": "0.1.0",
+  "description": "Creates layer masks for the iris, pupil or white of an eye. You place the points yourself on the image (SAM 2.1 tiny, CPU).",
+  "author": "Claude & contributors",
+  "plugin_type": "native_ai",
+  "action_id": "plugin:eye_select",
+  "icon": "icon.svg",
+  "input": "active_layer",
+  "output_mode": "new_layer",
+  "post_commands": [],
+  "ai": {
+    "task": "segmentation_mask",
+    "normalize": "image_net",
+    "input_size": 1024,
+    "execution_provider": "cpu"
+  },
+  "models": [
+    {
+      "role": "sam_encoder",
+      "name": "sam2_hiera_tiny_encoder.onnx",
+      "required": true,
+      "size_mb": 128,
+      "url": "https://github.com/heinzerhardt22-ai/photocraft-companion/releases/download/models-sam2-tiny-1/sam2_hiera_tiny_encoder.onnx",
+      "sha256": "4cc015ee18520e93f8c7ddfeaca7436039daaaaf19721b4b96a8810a805e82f7"
+    },
+    {
+      "role": "sam_decoder",
+      "name": "sam2_hiera_tiny_decoder.onnx",
+      "required": true,
+      "size_mb": 20,
+      "url": "https://github.com/heinzerhardt22-ai/photocraft-companion/releases/download/models-sam2-tiny-1/sam2_hiera_tiny_decoder.onnx",
+      "sha256": "f5a4bd656c143899fb7f52d64ed81e6f6aeb37d477a0b6da50146ac7cf2187bf"
+    }
+  ],
+  "sub_actions": [
+    {
+      "id": "iris",
+      "name": "Ebenenmaske: Iris",
+      "name_ru": "Маска слоя: Iris",
+      "icon": "icon.svg",
+      "sam_part": "iris",
+      "sam_prompt": "Klicke auf die Iris (farbiger Ring). Ein bis zwei Punkte reichen. Rechtsklick schließt Bereiche aus.",
+      "post_commands": [
+        {
+          "command": "select.loadSelection",
+          "params": {
+            "channel": "transparency",
+            "layer": "$result_layer"
+          },
+          "description": "Load alpha channel of AI result into active selection"
+        },
+        {
+          "command": "layer.delete",
+          "params": {
+            "layer": "$result_layer"
+          },
+          "description": "Clean up temporary AI result layer"
+        },
+        {
+          "command": "layer.select",
+          "params": {
+            "layer": "$source_layer"
+          },
+          "description": "Guarantee source layer is active before mask generation"
+        },
+        {
+          "command": "layer.layerMask.revealSelection",
+          "params": {
+            "layer": "$source_layer"
+          },
+          "description": "Apply non-destructive layer mask on original source layer"
+        },
+        {
+          "command": "select.deselect",
+          "ignore_errors": true,
+          "params": {},
+          "description": "Clear active selection marching ants"
+        }
+      ],
+      "locales": {
+        "de": {
+          "name": "Ebenenmaske: Iris"
+        }
+      }
+    },
+    {
+      "id": "pupil",
+      "name": "Ebenenmaske: Pupille",
+      "name_ru": "Маска слоя: Pupille",
+      "icon": "icon.svg",
+      "sam_part": "pupil",
+      "sam_prompt": "Zuerst in die Pupille klicken, dann einen Punkt in die Iris. Die Pupille wird als Kreis angepasst.",
+      "post_commands": [
+        {
+          "command": "select.loadSelection",
+          "params": {
+            "channel": "transparency",
+            "layer": "$result_layer"
+          },
+          "description": "Load alpha channel of AI result into active selection"
+        },
+        {
+          "command": "layer.delete",
+          "params": {
+            "layer": "$result_layer"
+          },
+          "description": "Clean up temporary AI result layer"
+        },
+        {
+          "command": "layer.select",
+          "params": {
+            "layer": "$source_layer"
+          },
+          "description": "Guarantee source layer is active before mask generation"
+        },
+        {
+          "command": "layer.layerMask.revealSelection",
+          "params": {
+            "layer": "$source_layer"
+          },
+          "description": "Apply non-destructive layer mask on original source layer"
+        },
+        {
+          "command": "select.deselect",
+          "ignore_errors": true,
+          "params": {},
+          "description": "Clear active selection marching ants"
+        }
+      ],
+      "locales": {
+        "de": {
+          "name": "Ebenenmaske: Pupille"
+        }
+      }
+    },
+    {
+      "id": "sclera",
+      "name": "Ebenenmaske: Weißes",
+      "name_ru": "Маска слоя: Weißes",
+      "icon": "icon.svg",
+      "sam_part": "sclera",
+      "sam_prompt": "Mehrere Punkte auf das Weiße des Auges setzen. Rechtsklick auf die Iris schließt sie aus.",
+      "post_commands": [
+        {
+          "command": "select.loadSelection",
+          "params": {
+            "channel": "transparency",
+            "layer": "$result_layer"
+          },
+          "description": "Load alpha channel of AI result into active selection"
+        },
+        {
+          "command": "layer.delete",
+          "params": {
+            "layer": "$result_layer"
+          },
+          "description": "Clean up temporary AI result layer"
+        },
+        {
+          "command": "layer.select",
+          "params": {
+            "layer": "$source_layer"
+          },
+          "description": "Guarantee source layer is active before mask generation"
+        },
+        {
+          "command": "layer.layerMask.revealSelection",
+          "params": {
+            "layer": "$source_layer"
+          },
+          "description": "Apply non-destructive layer mask on original source layer"
+        },
+        {
+          "command": "select.deselect",
+          "ignore_errors": true,
+          "params": {},
+          "description": "Clear active selection marching ants"
+        }
+      ],
+      "locales": {
+        "de": {
+          "name": "Ebenenmaske: Weißes"
+        }
+      }
+    }
+  ],
+  "locales": {
+    "de": {
+      "name": "KI-Augenauswahl (Iris, Pupille, Weißes)",
+      "description": "Erzeugt Ebenenmasken für Iris, Pupille oder Weißes des Auges. Du setzt die Punkte selbst (SAM 2.1 tiny, CPU)."
+    }
+  }
+}

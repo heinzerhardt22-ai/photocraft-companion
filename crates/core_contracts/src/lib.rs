@@ -92,6 +92,7 @@ pub mod host_i18n;
 pub use host_i18n::{is_translatable_param, normalize_term, to_canonical, to_host_locale};
 
 pub mod plugin;
+pub mod point_picker;
 pub use plugin::{
     is_safe_model_filename, ActionRequest, AiOutputType, AiPipelineConfig, AiTask, AlgorithmConfig,
     BannerStyle, BridgeOperations, DynamicBadgeState, ExecutionProviderPreference, ExecutionState,

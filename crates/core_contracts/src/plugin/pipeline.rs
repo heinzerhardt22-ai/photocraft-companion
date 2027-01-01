@@ -70,4 +70,10 @@ pub struct AiPipelineConfig {
     /// Eye refinement for parsing: "pupil" or "eyeball". Takes priority over parsing_classes.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub parsing_refine: Option<String>,
+    /// Eye part selected with point prompts (SAM): "iris", "pupil" or "sclera".
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sam_part: Option<String>,
+    /// Instruction shown in the point picker window for this part.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sam_prompt: Option<String>,
 }

@@ -1,6 +1,7 @@
 ﻿mod app;
 mod bar;
 mod launchers;
+mod point_picker;
 mod tray;
 
 #[cfg(test)]
@@ -34,6 +35,7 @@ pub struct ManagerViewportSync {
 }
 
 pub struct CompanionOverlayApp {
+    pub point_picker: point_picker::PointPickerUi,
     pub toolstrip: ToolstripApp,
     pub manager: Arc<std::sync::Mutex<PluginManagerApp>>,
     pub manager_sync: Arc<std::sync::Mutex<ManagerViewportSync>>,
@@ -158,6 +160,7 @@ impl CompanionOverlayApp {
         }
 
         Self {
+            point_picker: Default::default(),
             toolstrip,
             manager: Arc::new(std::sync::Mutex::new(manager)),
             manager_sync: Arc::new(std::sync::Mutex::new(ManagerViewportSync {

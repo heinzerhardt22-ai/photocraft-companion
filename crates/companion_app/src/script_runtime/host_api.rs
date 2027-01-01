@@ -237,6 +237,8 @@ fn register_ai_fns(
                 blend_strength: opts.get("blend_strength").and_then(dyn_to_f32),
                 parsing_classes: None,
                 parsing_refine: None,
+                sam_part: None,
+                sam_prompt: None,
             };
 
             let result_img = match task {

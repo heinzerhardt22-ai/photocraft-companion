@@ -40,6 +40,8 @@ fn test_generic_ai_plugin_manifest_binding() {
             blend_strength: None,
             parsing_classes: None,
             parsing_refine: None,
+            sam_part: None,
+            sam_prompt: None,
         }),
         ..Default::default()
     };
@@ -246,6 +248,8 @@ fn test_depth_map_plugin_manifest_binding() {
             blend_strength: None,
             parsing_classes: None,
             parsing_refine: None,
+            sam_part: None,
+            sam_prompt: None,
         }),
         ..Default::default()
     };
@@ -381,6 +385,8 @@ fn test_enforce_execution_provider_preference() {
         blend_strength: None,
             parsing_classes: None,
             parsing_refine: None,
+            sam_part: None,
+            sam_prompt: None,
     };
     engine.enforce_execution_provider_preference(dummy_path, &cfg_auto);
     assert!(!engine
@@ -403,6 +409,8 @@ fn test_enforce_execution_provider_preference() {
         blend_strength: None,
             parsing_classes: None,
             parsing_refine: None,
+            sam_part: None,
+            sam_prompt: None,
     };
     engine.enforce_execution_provider_preference(dummy_path, &cfg_cpu);
     assert!(engine

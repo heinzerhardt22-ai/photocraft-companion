@@ -48,6 +48,8 @@ impl Plugin for GenericAiPlugin {
             blend_strength: None,
             parsing_classes: None,
             parsing_refine: None,
+            sam_part: None,
+            sam_prompt: None,
         });
 
         // Classes chosen in a panel (e.g. face parts) override the manifest default.
@@ -75,7 +77,16 @@ impl Plugin for GenericAiPlugin {
                 if let Some(refine) = &sub.parsing_refine {
                     ai_cfg.parsing_refine = Some(refine.clone());
                 }
+                if let Some(part) = &sub.sam_part {
+                    ai_cfg.sam_part = Some(part.clone());
+                    ai_cfg.sam_prompt = sub.sam_prompt.clone();
+                }
             }
+        }
+
+        // Point-prompted eye parts (SAM): the user places points, no model-side detection.
+        if let Some(part) = ai_cfg.sam_part.clone() {
+            return self.execute_sam_part(ctx, &ai_cfg, &part).await;
         }
 
         // 1. Locate model
@@ -218,40 +229,8 @@ impl Plugin for GenericAiPlugin {
         .map_err(|e| CompanionError::Plugin(format!("AI worker join error: {e}")))?
         .map_err(|e| CompanionError::Plugin(format!("AI inference error: {e}")))?;
 
-        let source_layer_id = ctx.document.active_layer;
-
-        // 4. Output Integration according to output_mode
-        let paste_target = bake_layer_offset_onto_canvas(
-            &processed_img,
-            ctx.document.active_layer_bounds,
-            ctx.document.width,
-            ctx.document.height,
-        );
-
-        if ctx.document.has_selection {
-            let _ = ctx.client.deselect().await;
-        }
-
-        let paste_res = ctx.client.paste_image_in_place(&paste_target).await?;
-        let result_layer_id = paste_res
-            .get("layer")
-            .or_else(|| paste_res.get("layer_id"))
-            .or_else(|| paste_res.get("id"))
-            .and_then(|l| l.as_u64());
-
-        if let Some(new_layer_id) = result_layer_id {
-            let _ = ctx.client.rename_layer(new_layer_id, &target_name).await;
-        }
-
-        let mut res = PluginResult::ok(format!(
-            "Plugin '{}' processed '{}' successfully",
-            self.manifest.name, target_name
-        ));
-        res.data = Some(serde_json::json!({
-            "source_layer_id": source_layer_id,
-            "result_layer_id": result_layer_id,
-        }));
-        Ok(res)
+        self.integrate_result(ctx, processed_img, &target_name)
+            .await
     }
 }
 
@@ -287,4 +266,128 @@ pub fn bake_layer_offset_onto_canvas(
     let mut full = RgbaImage::new(canvas_w, canvas_h);
     image::imageops::overlay(&mut full, img, x as i64, y as i64);
     full
+}
+
+impl GenericAiPlugin {
+    /// Places the processed image as a new layer and returns the layer ids for post-commands.
+    async fn integrate_result(
+        &self,
+        ctx: &PluginContext,
+        processed_img: RgbaImage,
+        target_name: &str,
+    ) -> Result<PluginResult> {
+        let source_layer_id = ctx.document.active_layer;
+
+        // 4. Output Integration according to output_mode
+        let paste_target = bake_layer_offset_onto_canvas(
+            &processed_img,
+            ctx.document.active_layer_bounds,
+            ctx.document.width,
+            ctx.document.height,
+        );
+
+        if ctx.document.has_selection {
+            let _ = ctx.client.deselect().await;
+        }
+
+        let paste_res = ctx.client.paste_image_in_place(&paste_target).await?;
+        let result_layer_id = paste_res
+            .get("layer")
+            .or_else(|| paste_res.get("layer_id"))
+            .or_else(|| paste_res.get("id"))
+            .and_then(|l| l.as_u64());
+
+        if let Some(new_layer_id) = result_layer_id {
+            let _ = ctx.client.rename_layer(new_layer_id, target_name).await;
+        }
+
+        let mut res = PluginResult::ok(format!(
+            "Plugin '{}' processed '{}' successfully",
+            self.manifest.name, target_name
+        ));
+        res.data = Some(serde_json::json!({
+            "source_layer_id": source_layer_id,
+            "result_layer_id": result_layer_id,
+        }));
+        Ok(res)
+    }
+}
+
+impl GenericAiPlugin {
+    fn sam_model_path(&self, role: &str) -> Result<std::path::PathBuf> {
+        let req = self
+            .manifest
+            .models
+            .iter()
+            .find(|m| m.role.as_deref() == Some(role))
+            .ok_or_else(|| {
+                CompanionError::Plugin(format!("SAM model role '{role}' missing in manifest"))
+            })?;
+        self.engine
+            .resolve_model_with_aux(
+                req,
+                self.manifest.plugin_dir.as_deref(),
+                Some(&self.manifest.id),
+            )
+            .ok_or_else(|| {
+                CompanionError::Plugin(format!(
+                    "ONNX model '{}' not found. Please download it or install plugin package.",
+                    req.name
+                ))
+            })
+    }
+
+    /// Asks the user for points on the active layer, runs SAM for one eye part and places
+    /// the result as a cutout layer.
+    async fn execute_sam_part(
+        &self,
+        ctx: &PluginContext,
+        ai_cfg: &AiPipelineConfig,
+        part: &str,
+    ) -> Result<PluginResult> {
+        let encoder = self.sam_model_path("sam_encoder")?;
+        let decoder = self.sam_model_path("sam_decoder")?;
+        let input_img = ctx.client.copy_active_layer_image().await?;
+        let source_name = ctx
+            .document
+            .active_layer_name
+            .clone()
+            .unwrap_or_else(|| "Layer".to_string());
+        let part_label = match part {
+            "iris" => "Iris",
+            "pupil" => "Pupille",
+            "sclera" => "Weißes",
+            other => other,
+        };
+        let title = format!("{} – {}", self.manifest.name, part_label);
+        let hint = ai_cfg.sam_prompt.clone().unwrap_or_default();
+
+        let picked =
+            core_contracts::point_picker::request_points(input_img.clone(), &title, &hint).await?;
+        let points = picked.ok_or_else(|| CompanionError::Plugin("Auswahl abgebrochen".into()))?;
+        if points.is_empty() {
+            return Err(CompanionError::Plugin("Keine Punkte gesetzt".into()));
+        }
+
+        let part_owned = part.to_string();
+        let processed = tokio::task::spawn_blocking(move || -> Result<RgbaImage> {
+            let model = crate::sam::SamModel::load(&encoder, &decoder)?;
+            let mask = crate::sam::run_eye_part(&model, &input_img, &points, &part_owned)?;
+            let mut cutout = input_img.clone();
+            for y in 0..cutout.height() {
+                for x in 0..cutout.width() {
+                    let m_val = mask.get_pixel(x, y)[0] as f32 / 255.0;
+                    let p = input_img.get_pixel(x, y);
+                    let new_alpha = (p[3] as f32 * m_val).round() as u8;
+                    cutout.put_pixel(x, y, Rgba([p[0], p[1], p[2], new_alpha]));
+                }
+            }
+            Ok(cutout)
+        })
+        .await
+        .map_err(|e| CompanionError::Plugin(format!("AI worker join error: {e}")))??;
+
+        let target_name = format!("{source_name} ({part_label})");
+        self.integrate_result(ctx, processed, &target_name).await
+    }
 }

@@ -15,6 +15,5 @@ image = { workspace = true }
 tracing = { workspace = true }
 zip = { workspace = true }
 sys-locale = { workspace = true }
-
-[dev-dependencies]
 tokio = { workspace = true }
+

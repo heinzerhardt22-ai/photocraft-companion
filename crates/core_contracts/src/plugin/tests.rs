@@ -710,6 +710,8 @@ fn test_sub_action_and_action_request() {
         script: None,
         parsing_classes: None,
         parsing_refine: None,
+        sam_part: None,
+        sam_prompt: None,
     };
 
     assert_eq!(sub.name_for_lang(crate::Language::En), "Layer Mask");
