@@ -6,14 +6,14 @@
 
 **English:**
 Local face-parsing plugin for PhotoCraft powered by a BiSeNet ResNet18 model (19 classes) running via ONNX Runtime on the CPU.
-Each face part has its own entry in the sub-action menu: eyebrows, eyes, nose, mouth, lips, hair, skin and background. Choosing an entry creates a layer mask for exactly that part.
+Each face part has its own entry in the sub-action menu: eyebrows, eyes, mouth, lips, hair, the whole person and background. Choosing an entry creates a layer mask for exactly that part.
 
 ### Sub-Actions & Operating Modes:
-- **Ebenenmaske: Augenbrauen / Augen / Nase / Mund / Lippen / Haare / Haut / Hintergrund:** Loads the neural mask for that part into a selection and applies it as a non-destructive layer mask on the source layer.
+- **Ebenenmaske: Augenbrauen / Augen / Mund / Lippen / Haare / Ganze Person / Hintergrund:** Loads the neural mask for that part into a selection and applies it as a non-destructive layer mask on the source layer.
 
 ### Use Cases:
 - **Portrait Retouching:** Mask the eyes and eyebrows to brighten or sharpen only those areas.
-- **Local Adjustments:** Limit curves, sharpening or colour changes to skin, hair or lips.
+- **Local Adjustments:** Limit curves, sharpening or colour changes to the whole person, hair or lips.
 - **Non-Destructive Work:** Masks can be refined later with brushes in PhotoCraft.
 
 ### Tips:
@@ -28,14 +28,14 @@ Each face part has its own entry in the sub-action menu: eyebrows, eyes, nose, m
 
 **Русский:**
 Плагин локального парсинга частей лица для PhotoCraft на базе модели BiSeNet ResNet18 (19 классов), работающей через ONNX Runtime на CPU.
-Для каждой части лица есть отдельный пункт в меню поддействий: брови, глаза, нос, рот, губы, волосы, кожа и фон. Выбор пункта создаёт маску слоя только для этой части.
+Для каждой части лица есть отдельный пункт в меню поддействий: брови, глаза, рот, губы, волосы, весь человек и фон. Выбор пункта создаёт маску слоя только для этой части.
 
 ### Поддействия и режимы работы:
-- **Маска слоя: Брови / Глаза / Нос / Рот / Губы / Волосы / Кожа / Фон:** Переносит нейросетевую маску выбранной части в выделение и накладывает её как неразрушающую маску слоя.
+- **Маска слоя: Брови / Глаза / Рот / Губы / Волосы / Весь человек / Фон:** Переносит нейросетевую маску выбранной части в выделение и накладывает её как неразрушающую маску слоя.
 
 ### Практическое применение:
 - **Ретушь портретов:** Замаскировать глаза и брови, чтобы осветлить или повысить резкость только этих областей.
-- **Локальная коррекция:** Ограничить кривые, резкость или цвет коже, волосам или губам.
+- **Локальная коррекция:** Ограничить кривые, резкость или цвет всему человеку, волосам или губам.
 - **Неразрушающая работа:** Маски можно позже уточнить мягкой кистью в PhotoCraft.
 
 ### Советы:

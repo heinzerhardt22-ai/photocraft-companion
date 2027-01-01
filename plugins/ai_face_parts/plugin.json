@@ -138,57 +138,6 @@
       ]
     },
     {
-      "id": "nose",
-      "name": "Ebenenmaske: Nase",
-      "name_ru": "Маска слоя: Нос",
-      "icon": "icon.svg",
-      "post_commands": [
-        {
-          "command": "select.loadSelection",
-          "params": {
-            "channel": "transparency",
-            "layer": "$result_layer"
-          },
-          "description": "Load alpha channel of AI result into active selection"
-        },
-        {
-          "command": "layer.delete",
-          "params": {
-            "layer": "$result_layer"
-          },
-          "description": "Clean up temporary AI result layer"
-        },
-        {
-          "command": "layer.select",
-          "params": {
-            "layer": "$source_layer"
-          },
-          "description": "Guarantee source layer is active before mask generation"
-        },
-        {
-          "command": "layer.layerMask.revealSelection",
-          "params": {
-            "layer": "$source_layer"
-          },
-          "description": "Apply non-destructive layer mask on original source layer"
-        },
-        {
-          "command": "select.deselect",
-          "ignore_errors": true,
-          "params": {},
-          "description": "Clear active selection marching ants"
-        }
-      ],
-      "locales": {
-        "de": {
-          "name": "Ebenenmaske: Nase"
-        }
-      },
-      "parsing_classes": [
-        10
-      ]
-    },
-    {
       "id": "mouth",
       "name": "Ebenenmaske: Mund",
       "name_ru": "Маска слоя: Рот",
@@ -343,9 +292,9 @@
       ]
     },
     {
-      "id": "skin",
-      "name": "Ebenenmaske: Haut",
-      "name_ru": "Маска слоя: Кожа",
+      "id": "person",
+      "name": "Ebenenmaske: Ganze Person",
+      "name_ru": "Маска слоя: Весь человек",
       "icon": "icon.svg",
       "post_commands": [
         {
@@ -386,11 +335,28 @@
       ],
       "locales": {
         "de": {
-          "name": "Ebenenmaske: Haut"
+          "name": "Ebenenmaske: Ganze Person"
         }
       },
       "parsing_classes": [
-        1
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
       ]
     },
     {
