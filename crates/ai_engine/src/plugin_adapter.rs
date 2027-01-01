@@ -35,7 +35,7 @@ impl Plugin for GenericAiPlugin {
             self.manifest.name, self.manifest.id
         );
 
-        let ai_cfg = self.manifest.ai.clone().unwrap_or(AiPipelineConfig {
+        let mut ai_cfg = self.manifest.ai.clone().unwrap_or(AiPipelineConfig {
             task: AiTask::ImageToImage,
             scale: None,
             tile_size: None,
@@ -48,6 +48,22 @@ impl Plugin for GenericAiPlugin {
             blend_strength: None,
             parsing_classes: None,
         });
+
+        // Classes chosen in a panel (e.g. face parts) override the manifest default.
+        if let Some(classes) = ctx
+            .params
+            .as_ref()
+            .and_then(|p| p.get("parsing_classes"))
+            .and_then(|v| v.as_array())
+        {
+            let parsed: Vec<usize> = classes
+                .iter()
+                .filter_map(|v| v.as_u64().map(|n| n as usize))
+                .collect();
+            if !parsed.is_empty() {
+                ai_cfg.parsing_classes = Some(parsed);
+            }
+        }
 
         // 1. Locate model
         let model_req = self.manifest.models.first().ok_or_else(|| {

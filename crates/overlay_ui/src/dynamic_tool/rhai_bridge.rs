@@ -252,6 +252,28 @@ pub fn create_rhai_engine(
             },
         );
 
+        let tx_plugin = tx.clone();
+        engine.register_fn(
+            "execute_plugin",
+            move |plugin_id: rhai::ImmutableString,
+                  sub_action: rhai::ImmutableString,
+                  params: rhai::Map| {
+                let json_params =
+                    rhai::serde::from_dynamic::<serde_json::Value>(&rhai::Dynamic::from(params))
+                        .unwrap_or(serde_json::Value::Null);
+
+                let action = PluginIpcAction::new(
+                    "script.execute",
+                    serde_json::json!({
+                        "plugin_id": plugin_id.to_string(),
+                        "sub_action_id": sub_action.to_string(),
+                        "params": json_params,
+                    }),
+                );
+                let _ = tx_plugin.send(action);
+            },
+        );
+
         let tx_rpc = tx.clone();
         engine.register_fn(
             "execute_rpc",

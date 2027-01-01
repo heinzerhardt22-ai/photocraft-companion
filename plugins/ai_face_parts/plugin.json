@@ -2,9 +2,9 @@
   "id": "ai.photocraft.plugins.face_parts",
   "name": "AI Face Parts Mask (BiSeNet)",
   "version": "0.1.0",
-  "description": "Creates a layer mask for eyes and eyebrows using a local BiSeNet face-parsing model via ONNX Runtime (CPU).",
+  "description": "Opens a panel to choose face parts (brows, eyes, nose, mouth, lips, hair, skin, background) and creates a layer mask from a local BiSeNet face-parsing model (CPU).",
   "author": "Claude & contributors",
-  "plugin_type": "native_ai",
+  "plugin_type": "interactive_ui",
   "action_id": "plugin:face_parts",
   "icon": "icon.svg",
   "input": "active_layer",
@@ -99,5 +99,76 @@
       "name": "KI-Gesichtsteile maskieren (Augen & Brauen)",
       "description": "Erzeugt eine Ebenenmaske für Augen und Augenbrauen mit einem lokalen BiSeNet-Gesichtsmodell (CPU)."
     }
+  },
+  "interactive_ui": {
+    "window_title": "KI-Gesichtsteile maskieren",
+    "window_title_ru": "Маска частей лица (ИИ)",
+    "default_width": 360.0,
+    "default_height": 460.0,
+    "script": "script.rhai",
+    "widgets": [
+      {
+        "type": "toggle",
+        "id": "part_brows",
+        "label": "Augenbrauen",
+        "label_ru": "Брови",
+        "default": true
+      },
+      {
+        "type": "toggle",
+        "id": "part_eyes",
+        "label": "Augen",
+        "label_ru": "Глаза",
+        "default": true
+      },
+      {
+        "type": "toggle",
+        "id": "part_nose",
+        "label": "Nase",
+        "label_ru": "Нос",
+        "default": false
+      },
+      {
+        "type": "toggle",
+        "id": "part_mouth",
+        "label": "Mund",
+        "label_ru": "Рот",
+        "default": false
+      },
+      {
+        "type": "toggle",
+        "id": "part_lips",
+        "label": "Lippen",
+        "label_ru": "Губы",
+        "default": false
+      },
+      {
+        "type": "toggle",
+        "id": "part_hair",
+        "label": "Haare",
+        "label_ru": "Волосы",
+        "default": false
+      },
+      {
+        "type": "toggle",
+        "id": "part_skin",
+        "label": "Haut",
+        "label_ru": "Кожа",
+        "default": false
+      },
+      {
+        "type": "toggle",
+        "id": "part_background",
+        "label": "Hintergrund",
+        "label_ru": "Фон",
+        "default": false
+      },
+      {
+        "type": "button",
+        "id": "action_create_mask",
+        "label": "Maske erstellen",
+        "label_ru": "Создать маску"
+      }
+    ]
   }
 }
