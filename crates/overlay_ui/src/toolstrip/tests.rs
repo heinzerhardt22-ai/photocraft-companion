@@ -210,6 +210,7 @@ fn test_toolstrip_sub_actions_state() {
         icon: Some("cutout.svg".to_string()),
         post_commands: vec![],
         script: None,
+        parsing_classes: None,
     };
     let sub2 = core_contracts::SubAction {
         id: "mask".to_string(),
@@ -219,6 +220,7 @@ fn test_toolstrip_sub_actions_state() {
         icon: Some("mask.svg".to_string()),
         post_commands: vec![],
         script: None,
+        parsing_classes: None,
     };
 
     let btn = ButtonConfig {
@@ -260,6 +262,7 @@ fn test_sub_action_icon_path_resolution() {
         icon: Some("mask.svg".to_string()),
         post_commands: vec![],
         script: None,
+        parsing_classes: None,
     };
 
     let btn = ButtonConfig {

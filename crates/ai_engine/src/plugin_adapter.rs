@@ -65,6 +65,15 @@ impl Plugin for GenericAiPlugin {
             }
         }
 
+        // A sub-action can select its own parts (e.g. "Nase" -> class 10).
+        if let Some(sub_id) = ctx.sub_action_id.as_deref() {
+            if let Some(sub) = self.manifest.sub_actions.iter().find(|s| s.id == sub_id) {
+                if let Some(classes) = &sub.parsing_classes {
+                    ai_cfg.parsing_classes = Some(classes.clone());
+                }
+            }
+        }
+
         // 1. Locate model
         let model_req = self.manifest.models.first().ok_or_else(|| {
             CompanionError::Plugin(format!(

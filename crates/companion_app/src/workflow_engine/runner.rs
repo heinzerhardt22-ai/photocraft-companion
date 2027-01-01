@@ -77,6 +77,24 @@ pub fn translate_value_to_host(
     }
 }
 
+/// True when a layer placeholder (`$source_layer` / `$result_layer`) in the raw
+/// params resolved to null, i.e. the layer id is unknown.
+fn has_missing_layer(raw: &serde_json::Value, resolved: &serde_json::Value) -> bool {
+    match (raw, resolved) {
+        (serde_json::Value::String(s), serde_json::Value::Null) => {
+            s == "$source_layer" || s == "$result_layer"
+        }
+        (serde_json::Value::Object(r), serde_json::Value::Object(v)) => r
+            .iter()
+            .any(|(k, rv)| v.get(k).is_some_and(|vv| has_missing_layer(rv, vv))),
+        (serde_json::Value::Array(r), serde_json::Value::Array(v)) => r
+            .iter()
+            .zip(v.iter())
+            .any(|(rv, vv)| has_missing_layer(rv, vv)),
+        _ => false,
+    }
+}
+
 /// Executes a declarative sequence of plugin command steps sequentially
 pub async fn execute_steps(
     steps: &[PluginCommandStep],
@@ -98,6 +116,17 @@ pub async fn execute_steps(
         }
 
         let mut resolved_params = resolve_value(&step.params, ctx);
+        if has_missing_layer(&step.params, &resolved_params) {
+            // Never send a null layer to PhotoCraft: it would act on the active layer instead.
+            if step.ignore_errors {
+                warn!("Step '{}' skipped: required layer is not available", step.command);
+                continue;
+            }
+            return Err(core_contracts::CompanionError::Plugin(format!(
+                "Step '{}' needs a layer that is not available; stopped before changing the document",
+                step.command
+            )));
+        }
         if resolved_params.is_null() {
             resolved_params = serde_json::json!({});
         }

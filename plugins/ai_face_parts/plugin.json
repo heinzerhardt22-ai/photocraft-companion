@@ -2,9 +2,9 @@
   "id": "ai.photocraft.plugins.face_parts",
   "name": "AI Face Parts Mask (BiSeNet)",
   "version": "0.1.0",
-  "description": "Opens a panel to choose face parts (brows, eyes, nose, mouth, lips, hair, skin, background) and creates a layer mask from a local BiSeNet face-parsing model (CPU).",
+  "description": "Creates a layer mask for one face part (eyebrows, eyes, nose, mouth, lips, hair, skin or background) using a local BiSeNet face-parsing model (CPU). Choose the part from the sub-action menu.",
   "author": "Claude & contributors",
-  "plugin_type": "interactive_ui",
+  "plugin_type": "native_ai",
   "action_id": "plugin:face_parts",
   "icon": "icon.svg",
   "input": "active_layer",
@@ -34,9 +34,9 @@
   ],
   "sub_actions": [
     {
-      "id": "mask",
-      "name": "Create Layer Mask",
-      "name_ru": "Создать маску слоя",
+      "id": "brows",
+      "name": "Ebenenmaske: Augenbrauen",
+      "name_ru": "Маска слоя: Брови",
       "icon": "icon.svg",
       "post_commands": [
         {
@@ -77,21 +77,372 @@
       ],
       "locales": {
         "de": {
-          "name": "Ebenenmaske erstellen"
-        },
-        "fr": {
-          "name": "Créer un masque de fusion"
-        },
-        "es": {
-          "name": "Crear máscara de capa"
-        },
-        "ja": {
-          "name": "レイヤーマスクを作成"
-        },
-        "zh-hans": {
-          "name": "创建图层蒙版"
+          "name": "Ebenenmaske: Augenbrauen"
         }
-      }
+      },
+      "parsing_classes": [
+        2,
+        3
+      ]
+    },
+    {
+      "id": "eyes",
+      "name": "Ebenenmaske: Augen",
+      "name_ru": "Маска слоя: Глаза",
+      "icon": "icon.svg",
+      "post_commands": [
+        {
+          "command": "select.loadSelection",
+          "params": {
+            "channel": "transparency",
+            "layer": "$result_layer"
+          },
+          "description": "Load alpha channel of AI result into active selection"
+        },
+        {
+          "command": "layer.delete",
+          "params": {
+            "layer": "$result_layer"
+          },
+          "description": "Clean up temporary AI result layer"
+        },
+        {
+          "command": "layer.select",
+          "params": {
+            "layer": "$source_layer"
+          },
+          "description": "Guarantee source layer is active before mask generation"
+        },
+        {
+          "command": "layer.layerMask.revealSelection",
+          "params": {
+            "layer": "$source_layer"
+          },
+          "description": "Apply non-destructive layer mask on original source layer"
+        },
+        {
+          "command": "select.deselect",
+          "ignore_errors": true,
+          "params": {},
+          "description": "Clear active selection marching ants"
+        }
+      ],
+      "locales": {
+        "de": {
+          "name": "Ebenenmaske: Augen"
+        }
+      },
+      "parsing_classes": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "nose",
+      "name": "Ebenenmaske: Nase",
+      "name_ru": "Маска слоя: Нос",
+      "icon": "icon.svg",
+      "post_commands": [
+        {
+          "command": "select.loadSelection",
+          "params": {
+            "channel": "transparency",
+            "layer": "$result_layer"
+          },
+          "description": "Load alpha channel of AI result into active selection"
+        },
+        {
+          "command": "layer.delete",
+          "params": {
+            "layer": "$result_layer"
+          },
+          "description": "Clean up temporary AI result layer"
+        },
+        {
+          "command": "layer.select",
+          "params": {
+            "layer": "$source_layer"
+          },
+          "description": "Guarantee source layer is active before mask generation"
+        },
+        {
+          "command": "layer.layerMask.revealSelection",
+          "params": {
+            "layer": "$source_layer"
+          },
+          "description": "Apply non-destructive layer mask on original source layer"
+        },
+        {
+          "command": "select.deselect",
+          "ignore_errors": true,
+          "params": {},
+          "description": "Clear active selection marching ants"
+        }
+      ],
+      "locales": {
+        "de": {
+          "name": "Ebenenmaske: Nase"
+        }
+      },
+      "parsing_classes": [
+        10
+      ]
+    },
+    {
+      "id": "mouth",
+      "name": "Ebenenmaske: Mund",
+      "name_ru": "Маска слоя: Рот",
+      "icon": "icon.svg",
+      "post_commands": [
+        {
+          "command": "select.loadSelection",
+          "params": {
+            "channel": "transparency",
+            "layer": "$result_layer"
+          },
+          "description": "Load alpha channel of AI result into active selection"
+        },
+        {
+          "command": "layer.delete",
+          "params": {
+            "layer": "$result_layer"
+          },
+          "description": "Clean up temporary AI result layer"
+        },
+        {
+          "command": "layer.select",
+          "params": {
+            "layer": "$source_layer"
+          },
+          "description": "Guarantee source layer is active before mask generation"
+        },
+        {
+          "command": "layer.layerMask.revealSelection",
+          "params": {
+            "layer": "$source_layer"
+          },
+          "description": "Apply non-destructive layer mask on original source layer"
+        },
+        {
+          "command": "select.deselect",
+          "ignore_errors": true,
+          "params": {},
+          "description": "Clear active selection marching ants"
+        }
+      ],
+      "locales": {
+        "de": {
+          "name": "Ebenenmaske: Mund"
+        }
+      },
+      "parsing_classes": [
+        11
+      ]
+    },
+    {
+      "id": "lips",
+      "name": "Ebenenmaske: Lippen",
+      "name_ru": "Маска слоя: Губы",
+      "icon": "icon.svg",
+      "post_commands": [
+        {
+          "command": "select.loadSelection",
+          "params": {
+            "channel": "transparency",
+            "layer": "$result_layer"
+          },
+          "description": "Load alpha channel of AI result into active selection"
+        },
+        {
+          "command": "layer.delete",
+          "params": {
+            "layer": "$result_layer"
+          },
+          "description": "Clean up temporary AI result layer"
+        },
+        {
+          "command": "layer.select",
+          "params": {
+            "layer": "$source_layer"
+          },
+          "description": "Guarantee source layer is active before mask generation"
+        },
+        {
+          "command": "layer.layerMask.revealSelection",
+          "params": {
+            "layer": "$source_layer"
+          },
+          "description": "Apply non-destructive layer mask on original source layer"
+        },
+        {
+          "command": "select.deselect",
+          "ignore_errors": true,
+          "params": {},
+          "description": "Clear active selection marching ants"
+        }
+      ],
+      "locales": {
+        "de": {
+          "name": "Ebenenmaske: Lippen"
+        }
+      },
+      "parsing_classes": [
+        12,
+        13
+      ]
+    },
+    {
+      "id": "hair",
+      "name": "Ebenenmaske: Haare",
+      "name_ru": "Маска слоя: Волосы",
+      "icon": "icon.svg",
+      "post_commands": [
+        {
+          "command": "select.loadSelection",
+          "params": {
+            "channel": "transparency",
+            "layer": "$result_layer"
+          },
+          "description": "Load alpha channel of AI result into active selection"
+        },
+        {
+          "command": "layer.delete",
+          "params": {
+            "layer": "$result_layer"
+          },
+          "description": "Clean up temporary AI result layer"
+        },
+        {
+          "command": "layer.select",
+          "params": {
+            "layer": "$source_layer"
+          },
+          "description": "Guarantee source layer is active before mask generation"
+        },
+        {
+          "command": "layer.layerMask.revealSelection",
+          "params": {
+            "layer": "$source_layer"
+          },
+          "description": "Apply non-destructive layer mask on original source layer"
+        },
+        {
+          "command": "select.deselect",
+          "ignore_errors": true,
+          "params": {},
+          "description": "Clear active selection marching ants"
+        }
+      ],
+      "locales": {
+        "de": {
+          "name": "Ebenenmaske: Haare"
+        }
+      },
+      "parsing_classes": [
+        17
+      ]
+    },
+    {
+      "id": "skin",
+      "name": "Ebenenmaske: Haut",
+      "name_ru": "Маска слоя: Кожа",
+      "icon": "icon.svg",
+      "post_commands": [
+        {
+          "command": "select.loadSelection",
+          "params": {
+            "channel": "transparency",
+            "layer": "$result_layer"
+          },
+          "description": "Load alpha channel of AI result into active selection"
+        },
+        {
+          "command": "layer.delete",
+          "params": {
+            "layer": "$result_layer"
+          },
+          "description": "Clean up temporary AI result layer"
+        },
+        {
+          "command": "layer.select",
+          "params": {
+            "layer": "$source_layer"
+          },
+          "description": "Guarantee source layer is active before mask generation"
+        },
+        {
+          "command": "layer.layerMask.revealSelection",
+          "params": {
+            "layer": "$source_layer"
+          },
+          "description": "Apply non-destructive layer mask on original source layer"
+        },
+        {
+          "command": "select.deselect",
+          "ignore_errors": true,
+          "params": {},
+          "description": "Clear active selection marching ants"
+        }
+      ],
+      "locales": {
+        "de": {
+          "name": "Ebenenmaske: Haut"
+        }
+      },
+      "parsing_classes": [
+        1
+      ]
+    },
+    {
+      "id": "background",
+      "name": "Ebenenmaske: Hintergrund",
+      "name_ru": "Маска слоя: Фон",
+      "icon": "icon.svg",
+      "post_commands": [
+        {
+          "command": "select.loadSelection",
+          "params": {
+            "channel": "transparency",
+            "layer": "$result_layer"
+          },
+          "description": "Load alpha channel of AI result into active selection"
+        },
+        {
+          "command": "layer.delete",
+          "params": {
+            "layer": "$result_layer"
+          },
+          "description": "Clean up temporary AI result layer"
+        },
+        {
+          "command": "layer.select",
+          "params": {
+            "layer": "$source_layer"
+          },
+          "description": "Guarantee source layer is active before mask generation"
+        },
+        {
+          "command": "layer.layerMask.revealSelection",
+          "params": {
+            "layer": "$source_layer"
+          },
+          "description": "Apply non-destructive layer mask on original source layer"
+        },
+        {
+          "command": "select.deselect",
+          "ignore_errors": true,
+          "params": {},
+          "description": "Clear active selection marching ants"
+        }
+      ],
+      "locales": {
+        "de": {
+          "name": "Ebenenmaske: Hintergrund"
+        }
+      },
+      "parsing_classes": [
+        0
+      ]
     }
   ],
   "locales": {
@@ -99,76 +450,5 @@
       "name": "KI-Gesichtsteile maskieren (Augen & Brauen)",
       "description": "Erzeugt eine Ebenenmaske für Augen und Augenbrauen mit einem lokalen BiSeNet-Gesichtsmodell (CPU)."
     }
-  },
-  "interactive_ui": {
-    "window_title": "KI-Gesichtsteile maskieren",
-    "window_title_ru": "Маска частей лица (ИИ)",
-    "default_width": 360.0,
-    "default_height": 460.0,
-    "script": "script.rhai",
-    "widgets": [
-      {
-        "type": "toggle",
-        "id": "part_brows",
-        "label": "Augenbrauen",
-        "label_ru": "Брови",
-        "default": true
-      },
-      {
-        "type": "toggle",
-        "id": "part_eyes",
-        "label": "Augen",
-        "label_ru": "Глаза",
-        "default": true
-      },
-      {
-        "type": "toggle",
-        "id": "part_nose",
-        "label": "Nase",
-        "label_ru": "Нос",
-        "default": false
-      },
-      {
-        "type": "toggle",
-        "id": "part_mouth",
-        "label": "Mund",
-        "label_ru": "Рот",
-        "default": false
-      },
-      {
-        "type": "toggle",
-        "id": "part_lips",
-        "label": "Lippen",
-        "label_ru": "Губы",
-        "default": false
-      },
-      {
-        "type": "toggle",
-        "id": "part_hair",
-        "label": "Haare",
-        "label_ru": "Волосы",
-        "default": false
-      },
-      {
-        "type": "toggle",
-        "id": "part_skin",
-        "label": "Haut",
-        "label_ru": "Кожа",
-        "default": false
-      },
-      {
-        "type": "toggle",
-        "id": "part_background",
-        "label": "Hintergrund",
-        "label_ru": "Фон",
-        "default": false
-      },
-      {
-        "type": "button",
-        "id": "action_create_mask",
-        "label": "Maske erstellen",
-        "label_ru": "Создать маску"
-      }
-    ]
   }
 }
